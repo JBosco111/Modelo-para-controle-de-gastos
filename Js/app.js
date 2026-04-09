@@ -1,55 +1,37 @@
+//MODULARIZAÇÃO (ES MODULES)
+import { Categoria, ListaGastosPorCategoria } from "./classes.js";
+import { valorNegativo , atualizaInterface} from "./utils.js";
 
-const matrizGastos = [
+//POO
+const gastosPorCategoria = new ListaGastosPorCategoria(
+    new Categoria("Alimentação"),
+    new Categoria("Transporte"),
+    new Categoria("Lazer"),
+    new Categoria("Outros"),
+)
 
-    ["Alimentação", 0],
-    ["Transporte", 0],
-    ["Lazer", 0],
-    ["Outros", 0],
-    ["Total", 0],
+//MANIPULAÇÃO DO DOM
+const formulario = document.querySelector("form")
 
-]
+formulario.addEventListener("submit", (evento) => {
+    //PREVENÇÃO DO COMPORTAMENTO PADRÃO DO FORM
+    evento.preventDefault();
 
+    const valorInformado = formulario.elements.valor.value;
+    const categoriaInformada = formulario.elements.categoria.value;
 
-//Funções utilitárias
-const obterElemento = (id) => document.getElementById(id);
-const valorNegativo = (valor) => valor < 0;
-const somaValor = (total, valor) => total + valor;
-const limparCampos = () => obterElemento('valor').value = '';
-const formataMoeda = (valor) => valor.toFixed(2).replace ('.', ',');
-
-//Obter informações do formulário
-const obterValorInformado = () => parseFloat(obterElemento('valor').value);
-const obterCategoriaInformada = () => obterElemento('categoria').value;
-
-//Obtém categoria da Matriz
-const obterCategoria = (matriz, nomeCategoria) => matriz.find((item) => item[0] === nomeCategoria);
-
-//Atualizar valores da matriz
-const atualizaValorCategoria = (categoria, valor) => categoria[1] = somaValor(categoria[1], valor);
-
-//Atualiza a interface
-const atualizaInterface = () => {
-    matrizGastos.forEach(([nome, valor]) =>{
-         const elemento = obterElemento(nome);
-         elemento.textContent = `${nome}: R$ ${formataMoeda(valor)}`
-    })
-}
-
-function adicionarGasto() {
-    const valorInformado = obterValorInformado();
-    const categoriaInformada = obterCategoriaInformada();
-
-    if(valorNegativo(valorInformado)){
-        alert ("Valor Inválido. O valor não pode ser negativo")
-    return;
+    if (valorNegativo(valorInformado)) {
+        alert("Valor Inválido. O valor não pode ser negativo")
+        return;
     }
 
-    const categoria = obterCategoria(matrizGastos, categoriaInformada);
-    const total = obterCategoria(matrizGastos, "Total");
-    atualizaValorCategoria(categoria, valorInformado);
-    atualizaValorCategoria(total, valorInformado);
-    atualizaInterface();
-    limparCampos();
+    const categoria = gastosPorCategoria.obterCategoriaPornome(categoriaInformada)
+    categoria.adicionarValor(valorInformado);
+
+   
+    atualizaInterface(gastosPorCategoria);
+    formulario.reset();
+
+})
 
 
-}
